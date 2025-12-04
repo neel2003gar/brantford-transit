@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brantford Transit Kiosk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. 全局配置 --- */
+        :root {
+            --bg-blue: #1a3b8e;      
+            --bg-beige: #FFF9E6;
+            --text-dark: #000000;    
+            --yellow: #FFCD00; 
+            --btn-blue: #1f3b8e; 
+            --tab-gray: #cfd4e4;
+            --purple-end: #1a1a50;
+            --kb-bg: #d1d5db;
+            --key-white: #ffffff;
+            --key-gray: #b4b8c0;
+            --key-text: #000000;
+            --key-blue: #007aff;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            background-color: #000; 
+            height: 100vh; width: 100vw;
+            display: flex; justify-content: center; align-items: center; 
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; 
+        }
+        
+        #app {
+            width: 1920px; height: 1200px;
+            background-color: var(--bg-blue);
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; flex-shrink: 0; 
+            transform-origin: center center;
+        }
+
+        .hidden { display: none !important; }
+        button { cursor: pointer; outline: none; }
+        
+        /* 顶部公告条 */
+        .top-banner { 
+            height: 95px; background-color: var(--yellow); color: #000; 
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 32px; 
+            width: 100%; z-index: 10; flex-shrink: 0;
+        }
+
+        /* --- Page 1: 语言页 --- */
+        #page-lang { 
+            flex: 1; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center;
+            padding-bottom: 80px;
+        }
+        .p1-header { text-align: center; margin-bottom: 100px; }
+        .logo-img-large { width: 350px; height: 89px; object-fit: contain; margin-bottom: 50px; }
+        .subtitle-large { font-size: 36px; font-weight: 600; color: white; }
+        .lang-grid { display: grid; grid-template-columns: repeat(3, 350px); gap: 70px; }
+        .lang-btn { 
+            width: 350px; height: 90px; background: white; color: black; 
+            font-size: 40px; font-weight: 600; border-radius: 12px; border: none;
+            transition: 0.1s; display: flex; justify-content: center; align-items: center;
+        }
+        .lang-btn.active, .lang-btn:hover { background-color: var(--yellow); transform: scale(1.02); border: 4px solid white;}
+
+        /* --- Page 2: 搜索页 --- */
+        #page-search { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; }
+        .p2-logo { position: absolute; top: 50px; left: 70px; width: 224px; height: 57px; object-fit: contain; }
+        .btn-lang-small {
+            position: absolute; top: 50px; right: 70px;
+            width: 250px; height: 55px; background: white; color: black;
+            font-size: 24px; font-weight: 600; border-radius: 55px; border: none;
+        }
+        .p2-center-content {
+            margin-top: 120px; display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1;
+        }
+        .p2-subtitle {
+            font-size: 36px; font-weight: 600; color: white;
+            margin-bottom: 40px; text-align: center; line-height: 1.3;
+        }
+        .search-container {
+            width: 1400px; height: 85px; background: #f0f0f0; border-radius: 85px;
+            display: flex; align-items: center; padding: 0 35px; margin-bottom: 40px;
+        }
+        .search-icon-img { 
+            width: 36px; height: 36px; object-fit: contain; margin-right: 25px; 
+        }
+        #search-input { 
+            flex: 1; height: 100%; border: none; background: transparent; 
+            font-size: 32px; font-weight: 400; outline: none; color: #333; font-family: 'Inter';
+        }
+        .btn-search-main {
+            width: 450px; height: 85px; background: var(--yellow);
+            border-radius: 85px; border: none;
+            font-size: 32px; font-weight: 700; color: black;
+            display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: auto; 
+        }
+        
+        /* 键盘 */
+        .keyboard-wrapper {
+            width: 100%; background: var(--kb-bg); padding: 20px 40px 30px 40px;
+            display: flex; flex-direction: column; gap: 12px; justify-content: flex-end;
+        }
+        .kb-row { display: flex; justify-content: center; gap: 12px; }
+        .key {
+            width: 120px; height: 85px; background: var(--key-white);
+            border-radius: 10px; border: none;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-size: 40px; color: var(--key-text); font-weight: 400;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15); transition: 0.1s;
+        }
+        .key:active { background: #f0f0f0; transform: scale(0.98); }
+        .key-num-small { font-size: 24px; color: #666; margin-bottom: -5px; }
+        .key-func { background: var(--key-gray); }
+        .key-enter { width: 252px; background: var(--key-blue); color: white; }
+        .key-space { flex: 1; max-width: 900px; }
+        .key-icon { width: 36px; height: 36px; fill: var(--key-text); }
+        .key-icon-white { fill: white; }
+
+        /* --- Page 3: 信息页 --- */
+        #page-details { flex: 1; background: var(--bg-blue); display: flex; padding: 40px; gap: 40px; }
+        .info-card {
+            flex: 1; background: white; border-radius: 0px; padding: 40px;
+            display: flex; flex-direction: column;
+        }
+        .card-header-row { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; }
+        .tab-route {
+            width: 295px; height: 66px; background: var(--tab-gray);
+            border-radius: 10px; border: none;
+            font-size: 28px; font-weight: 600; color: black;
+        }
+        .tab-route.active { background: var(--yellow); }
+        .btn-lang-p3 {
+            width: 250px; height: 55px; background: var(--btn-blue); color: white;
+            font-size: 24px; font-weight: 600; border-radius: 55px; border: none; margin-left: auto;
+        }
+
+        .top-info-group { display: flex; gap: 40px; margin-bottom: 50px; height: 203px; }
+        .box-bus-id {
+            width: 492px; height: 203px; background: var(--bg-beige);
+            border-radius: 15px; display: flex; justify-content: center; align-items: center;
+            font-size: 64px; font-weight: 700; color: black;
+        }
+        .box-times-col { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .info-strip {
+            height: 90px; background: var(--bg-beige); border-radius: 12px;
+            display: flex; align-items: center; padding: 0 35px;
+            font-size: 28px; font-weight: 500; color: black;
+        }
+
+        .route-container { margin-bottom: 50px; }
+        .route-labels-row {
+            display: flex; justify-content: space-between;
+            font-size: 28px; font-weight: 700; color: black; margin-bottom: 10px;
+        }
+        .label-from { width: 42%; padding-left: 10px; }
+        .label-to { width: 42%; padding-left: 10px; }
+        .route-inputs-row { display: flex; align-items: center; justify-content: space-between; }
+        .input-box-loc { width: 42%; }
+        
+        .stops-arrow-container {
+            text-align: center; font-size: 24px; font-weight: 700;
+            display: flex; flex-direction: column; align-items: center; width: 16%;
+        }
+        .line-arrow-graphic {
+            width: 60px; height: 3px; background: black; margin-top: 8px; position: relative;
+        }
+        .line-arrow-graphic::after {
+            content: ''; position: absolute; right: 0; top: -5px;
+            border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+            border-left: 10px solid black;
+        }
+
+        .msg-spacer { margin-bottom: 25px; }
+        .action-row-bottom {
+            margin-top: auto; padding-top: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .btn-back-yellow {
+            width: 180px; height: 50px; background: var(--yellow);
+            border-radius: 50px; border: none; font-size: 24px; font-weight: 600; color: black;
+        }
+        .btn-print-blue {
+            width: 280px; height: 90px; background: var(--btn-blue);
+            border-radius: 15px; border: none; font-size: 36px; font-weight: 700; color: white;
+        }
+
+        /* 地图卡片 */
+        .map-card {
+            width: 549px; display: flex; flex-direction: column;
+            border: 4px solid var(--yellow); background: white; margin-bottom: 0px; 
+        }
+        .map-header-bar {
+            width: 100%; height: 83px; background: var(--yellow);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 36px; font-weight: 600; color: black; flex-shrink: 0;
+        }
+        .map-view-container { flex: 1; position: relative; overflow: hidden; background: #eee;}
+        .map-img-fit { width: 100%; height: 100%; object-fit: cover; }
+        
+        .map-expand-icon {
+            position: absolute; top: 10px; right: 10px;
+            width: 58px; height: 58px; z-index: 10; pointer-events: none; 
+        }
+
+        .btn-show-list-float {
+            position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
+            width: 90%; height: 80px; background: var(--btn-blue);
+            font-size: 28px; font-weight: 600; color: white;
+            border-radius: 15px; border: none;
+        }
+
+        /* Bus List Styling */
+        .list-container { background: white; flex: 1; padding: 30px 20px; overflow-y: auto; }
+        .stop-row { display: flex; margin-bottom: 25px; align-items: center; min-height: 40px; position: relative; }
+        .stop-time { width: 80px; font-size: 20px; font-weight: 500; text-align: right; margin-right: 20px; color: #333; flex-shrink: 0;}
+        .stop-visual { width: 40px; display: flex; justify-content: center; position: relative; }
+        .stop-dot-big { width: 31px; height: 31px; border-radius: 50%; background: var(--yellow); z-index: 2; }
+        .stop-dot-small { width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); z-index: 2; }
+        .stop-line-v { position: absolute; top: 30px; bottom: -35px; left: 50%; transform: translateX(-50%); width: 4px; background: #ccc; z-index: 1; }
+        .stop-row:last-child .stop-line-v { display: none; }
+        .stop-text-bold { font-size: 24px; font-weight: 700; color: black; margin-left: 15px; }
+        .stop-text-reg { font-size: 20px; font-weight: 400; color: #333; margin-left: 15px; }
+
+        /* Modal & Print & Success */
+        .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; display: flex; justify-content: center; align-items: center; }
+        .modal-box { width: 1700px; height: 1000px; background: white; position: relative; }
+        .btn-modal-back { position: absolute; top: 30px; right: 30px; width: 180px; height: 50px; background: var(--btn-blue); color: white; border-radius: 50px; font-size: 24px; font-weight: 600; border: none; z-index: 10; }
+        .center-msg { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background:#1a3b8e; color:white; padding-top: 50px;}
+        .loader { border: 12px solid rgba(255,255,255,0.2); border-top: 12px solid var(--yellow); border-radius: 50%; width: 100px; height: 100px; animation: spin 1.5s linear infinite; margin-bottom: 50px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #text-printing, #text-wait { font-size: 48px; font-weight: 600; margin: 0; }
+        #text-wait { margin-top: 20px; }
+        #text-coming { font-size: 48px; font-weight: 600; margin-bottom: 80px; margin-top: 30px;}
+        .btn-home { width: 680px; height: 90px; background: var(--yellow); color: black; font-size: 36px; font-weight: 700; border-radius: 90px; border: none; }
+
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div class="top-banner" id="text-banner">Announcement in progress, Bus 4A is leaving in 2 minutes</div>
+
+        <div id="page-lang">
+            <div class="p1-header">
+                <img src="logo.png" class="logo-img-large" alt="Brantford Transit" onerror="this.style.display='none'">
+                <div class="subtitle-large" id="text-lang-sub">Please choose your preferred language</div>
+            </div>
+            <div class="lang-grid" id="lang-grid">
+                <button class="lang-btn active" onclick="setLang('en')">English</button>
+                <button class="lang-btn" onclick="setLang('fr')">Français</button>
+                <button class="lang-btn" onclick="setLang('zh')">中文</button>
+                <button class="lang-btn" onclick="setLang('es')">Español</button>
+                <button class="lang-btn" onclick="setLang('pa')">ਪੰਜਾਬੀ</button>
+                <button class="lang-btn" onclick="setLang('tl')">Tagalog</button>
+            </div>
+        </div>
+
+        <div id="page-search" class="hidden">
+            <img src="logo.png" class="p2-logo" alt="Logo">
+            <button class="btn-lang-small" onclick="reset()">Language</button>
+
+            <div class="p2-center-content">
+                <div class="p2-subtitle" id="text-search-sub">Enter your destination to see which bus to take<br>and where to board.</div>
+                
+                <div class="search-container">
+                    <img src="search_icon.png" class="search-icon-img" alt="Search">
+                    <input type="text" id="search-input" autofocus>
+                </div>
+
+                <button class="btn-search-main" onclick="goToDetails()" id="btn-search">Search Route ➜</button>
+            </div>
+
+            <div class="keyboard-wrapper">
+                <div class="kb-row">
+                    <button class="key" onclick="typeKey('1')">1</button>
+                    <button class="key" onclick="typeKey('2')">2</button>
+                    <button class="key" onclick="typeKey('3')">3</button>
+                    <button class="key" onclick="typeKey('4')">4</button>
+                    <button class="key" onclick="typeKey('5')">5</button>
+                    <button class="key" onclick="typeKey('6')">6</button>
+                    <button class="key" onclick="typeKey('7')">7</button>
+                    <button class="key" onclick="typeKey('8')">8</button>
+                    <button class="key" onclick="typeKey('9')">9</button>
+                    <button class="key" onclick="typeKey('0')">0</button>
+                </div>
+                <div class="kb-row">
+                    <button class="key" onclick="typeKey('q')">q</button>
+                    <button class="key" onclick="typeKey('w')">w</button>
+                    <button class="key" onclick="typeKey('e')">e</button>
+                    <button class="key" onclick="typeKey('r')">r</button>
+                    <button class="key" onclick="typeKey('t')">t</button>
+                    <button class="key" onclick="typeKey('y')">y</button>
+                    <button class="key" onclick="typeKey('u')">u</button>
+                    <button class="key" onclick="typeKey('i')">i</button>
+                    <button class="key" onclick="typeKey('o')">o</button>
+                    <button class="key" onclick="typeKey('p')">p</button>
+                </div>
+                <div class="kb-row" style="padding: 0 60px;">
+                    <button class="key" onclick="typeKey('a')">a</button>
+                    <button class="key" onclick="typeKey('s')">s</button>
+                    <button class="key" onclick="typeKey('d')">d</button>
+                    <button class="key" onclick="typeKey('f')">f</button>
+                    <button class="key" onclick="typeKey('g')">g</button>
+                    <button class="key" onclick="typeKey('h')">h</button>
+                    <button class="key" onclick="typeKey('j')">j</button>
+                    <button class="key" onclick="typeKey('k')">k</button>
+                    <button class="key" onclick="typeKey('l')">l</button>
+                    <button class="key key-enter" onclick="goToDetails()">
+                        <svg class="key-icon key-icon-white" viewBox="0 0 24 24" style="transform: scaleX(-1);"><path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z"/></svg>
+                    </button>
+                </div>
+                <div class="kb-row">
+                    <button class="key key-func">
+                        <svg class="key-icon" viewBox="0 0 24 24"><path d="M11.99 2.01L2 12h6v8h8v-8h6L11.99 2.01zM18 20H6v2h12v-2z"/></svg>
+                    </button>
+                    <button class="key" onclick="typeKey('z')">z</button>
+                    <button class="key" onclick="typeKey('x')">x</button>
+                    <button class="key" onclick="typeKey('c')">c</button>
+                    <button class="key" onclick="typeKey('v')">v</button>
+                    <button class="key" onclick="typeKey('b')">b</button>
+                    <button class="key" onclick="typeKey('n')">n</button>
+                    <button class="key" onclick="typeKey('m')">m</button>
+                    <button class="key key-func" onclick="typeKey('backspace')">
+                        <svg class="key-icon" viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg>
+                    </button>
+                </div>
+                <div class="kb-row">
+                    <button class="key key-func" style="width:160px; font-size: 28px;">.?123</button>
+                    <button class="key key-func">
+                         <svg class="key-icon" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56-.6 1.11-1.06 2.31-1.38 3.56zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.34.16-2h4.68c.09.66.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+                    </button>
+                    <button class="key key-space" onclick="typeKey(' ')"></button>
+                    <button class="key key-func" style="width:160px;">
+                        <svg class="key-icon" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-details" class="hidden">
+            <div class="info-card">
+                <div class="card-header-row">
+                    <button id="btn-r1" class="tab-route active" onclick="switchRoute(1)">Route 1</button>
+                    <button id="btn-r2" class="tab-route" onclick="switchRoute(2)">Route 2</button>
+                    <button id="btn-r3" class="tab-route" onclick="switchRoute(3)">Route 3</button>
+                    <button class="btn-lang-p3" onclick="reset()">Language</button>
+                </div>
+
+                <div class="top-info-group">
+                    <div id="bus-id" class="box-bus-id">Bus A</div>
+                    <div class="box-times-col">
+                        <div class="info-strip"><span id="lbl-dur">Trip Duration:</span> &nbsp;20 min</div>
+                        <div class="info-strip"><span id="lbl-arr">Bus Arrives:</span> &nbsp;At 15:00</div>
+                    </div>
+                </div>
+
+                <div class="route-container">
+                    <div class="route-labels-row">
+                        <div class="label-from" id="lbl-from">From</div>
+                        <div class="label-to" id="lbl-to">To</div>
+                    </div>
+                    <div class="route-inputs-row">
+                        <div class="info-strip input-box-loc">Terminal Platform</div>
+                        <div class="stops-arrow-container">
+                            <span style="font-size:24px; font-weight:600;">10 Stops</span>
+                            <div class="line-arrow-graphic"></div>
+                        </div>
+                        <div id="loc-to" class="info-strip input-box-loc">Edmondson St</div>
+                    </div>
+                </div>
+
+                <div class="info-strip msg-spacer"><span id="lbl-after">Your Stop is after</span> - Shellard Ln at Sinden Rd</div>
+                <div class="info-strip msg-spacer"><span id="lbl-dest">Your Destination:</span> &nbsp;<b id="text-dest" style="margin-left:10px;">Lynden Park Mall</b></div>
+
+                <div class="action-row-bottom">
+                    <button class="btn-back-yellow" id="btn-back" onclick="goToSearch()">Back</button>
+                    <button class="btn-print-blue" id="btn-print" onclick="goPrint()">Print</button>
+                </div>
+            </div>
+
+            <div id="panel-right" class="map-card">
+                <div id="header-map" class="map-header-bar">Bus A</div>
+                <div id="map-view" class="map-view-container" onclick="openModal()">
+                    <img id="img-map-sm" class="map-img-fit" src="map_route1.jpg" alt="Map">
+                    <img src="expand_icon.png" class="map-expand-icon" alt="Expand">
+                    <button class="btn-show-list-float" id="btn-list" onclick="event.stopPropagation(); toggleList()">Show Bus Line List</button>
+                </div>
+                <div id="list-view" class="list-container hidden">
+                    <div class="stop-row"><div class="stop-time">15:00</div><div class="stop-visual"><div class="stop-dot-big"></div><div class="stop-line-v"></div></div><div class="stop-text-bold">Terminal platform</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Colborne St West at Gilkison St</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Colborne St West at Oak St</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Colborne St West at Norwich St</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Colborne St West at Sherwood Dr</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Colborne St W at Spalding Dr</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Shellard Ln at St. Patrick's Dr</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Shellard Ln at Killarney St</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Assumption College</div></div>
+                    <div class="stop-row"><div class="stop-time">15:15</div><div class="stop-visual"><div class="stop-dot-small"></div><div class="stop-line-v"></div></div><div class="stop-text-reg">Shellard Ln at Sinden Rd</div></div>
+                    <div class="stop-row"><div class="stop-time">15:30</div><div class="stop-visual"><div class="stop-dot-big"></div></div><div class="stop-text-bold" style="color:var(--purple-end)" id="list-end-stop">Edmondson St</div></div>
+                    <button class="btn-back-yellow" id="btn-back-map" style="width:100%; margin-top:30px;" onclick="toggleList()">Back to Map</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-modal" class="modal-overlay hidden">
+            <div class="modal-box">
+                <button class="btn-modal-back" onclick="closeModal()">Back</button>
+                <img id="img-map-lg" src="map_route1_big.jpg" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+        </div>
+
+        <div id="page-print" class="center-msg hidden">
+            <img src="logo.png" class="logo-img-large" style="width:350px; margin-bottom: 30px;">
+            <div class="loader"></div>
+            <div id="text-printing">Printing in Progress</div>
+            <div id="text-wait">Please Wait</div>
+        </div>
+
+        <div id="page-success" class="center-msg hidden">
+            <img src="logo.png" class="logo-img-large" style="width:350px; margin-bottom: 50px;">
+            <div id="text-coming">Your Bus Coming!</div>
+            <button class="btn-home" onclick="reset()">Back to homepage</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 核心配置 ---
+        const translations = {
+            'en': { banner: "Announcement in progress, Bus 4A is leaving in 2 minutes", langSubtitle: "Please choose your preferred language", searchSubtitle: "Enter your destination to see which bus to take<br>and where to board.", searchBtn: "Search Route ➜", dur: "Trip Duration:", arr: "Bus Arrives:", from: "From", to: "To", after: "Your Stop is after", dest: "Your Destination:", back: "Back", print: "Print", list: "Show Bus Line List", backMap: "Back to Map", printing: "Printing in Progress", wait: "Please Wait", coming: "Your Bus Coming!", route1: "Route 1", route2: "Route 2", route3: "Route 3" },
+            'zh': { banner: "公告：4A路公交车将于2分钟后发车", langSubtitle: "请选择您的首选语言", searchSubtitle: "请输入您的目的地以查看乘坐哪辆车<br>以及在哪里上车。", searchBtn: "搜索路线 ➜", dur: "行程时间:", arr: "巴士到达:", from: "起点站", to: "目的站", after: "您的站点在此之后", dest: "您的目的地:", back: "返回", print: "打印", list: "显示站点列表", backMap: "返回地图", printing: "正在打印", wait: "请稍候", coming: "巴士即将到达！", route1: "路线 1", route2: "路线 2", route3: "路线 3" },
+            'fr': { banner: "Annonce : Le bus 4A part dans 2 minutes", langSubtitle: "Veuillez choisir votre langue préférée", searchSubtitle: "Entrez votre destination pour voir quel bus prendre<br>et où embarquer.", searchBtn: "Rechercher ➜", dur: "Durée:", arr: "Arrivée:", from: "Départ", to: "Destination", after: "Votre arrêt est après", dest: "Votre Destination:", back: "Retour", print: "Imprimer", list: "Voir la liste", backMap: "Retour carte", printing: "Impression en cours", wait: "Veuillez patienter", coming: "Votre bus arrive !", route1: "Itinéraire 1", route2: "Itinéraire 2", route3: "Itinéraire 3" },
+            'es': { banner: "Anuncio: El autobús 4A sale en 2 minutos", langSubtitle: "Elija su idioma preferido", searchSubtitle: "Ingrese su destino para ver qué autobús tomar<br>y dónde abordar.", searchBtn: "Buscar Ruta ➜", dur: "Duración:", arr: "Llegada:", from: "Desde", to: "Hasta", after: "Su parada es después de", dest: "Su Destino:", back: "Atrás", print: "Imprimir", list: "Ver lista", backMap: "Volver al mapa", printing: "Imprimiendo", wait: "Por favor espere", coming: "¡Tu autobús viene!", route1: "Ruta 1", route2: "Ruta 2", route3: "Ruta 3" },
+            'pa': { banner: "ਘੋਸ਼ਣਾ: ਬੱਸ 4A 2 ਮਿੰਟਾਂ ਵਿੱਚ ਰਵਾਨਾ ਹੋ ਰਹੀ ਹੈ", langSubtitle: "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ", searchSubtitle: "ਆਪਣੀ ਮੰਜ਼ਿਲ ਦਰਜ ਕਰੋ", searchBtn: "ਖੋਜ ➜", dur: "ਸਮਾਂ:", arr: "ਪਹੁੰਚਣਾ:", from: "ਤੋਂ", to: "ਨੂੰ", after: "ਬਾਅਦ ਵਿੱਚ", dest: "ਮੰਜ਼ਿਲ:", back: "ਵਾਪਸ", print: "ਪ੍ਰਿੰਟ", list: "ਸੂਚੀ ਦਿਖਾਓ", backMap: "ਨਕਸ਼ੇ 'ਤੇ ਵਾਪਸ", printing: "ਪ੍ਰਿੰਟ ਹੋ ਰਿਹਾ ਹੈ", wait: "ਉਡੀਕ ਕਰੋ", coming: "ਬੱਸ ਆ ਰਹੀ ਹੈ!", route1: "Route 1", route2: "Route 2", route3: "Route 3" },
+            'tl': { banner: "Anunsyo: Aalis ang Bus 4A sa loob ng 2 minuto", langSubtitle: "Piliin ang iyong wika", searchSubtitle: "Ilagay ang iyong destinasyon", searchBtn: "Hanapin ➜", dur: "Tagal:", arr: "Darating:", from: "Mula", to: "Patungo", after: "Pagkatapos ng", dest: "Destinasyon:", back: "Bumalik", print: "I-print", list: "Ipakita ang Listahan", backMap: "Bumalik sa Mapa", printing: "Nagpi-print", wait: "Maghintay", coming: "Parating na ang Bus!", route1: "Route 1", route2: "Route 2", route3: "Route 3" }
+        };
+
+        const langCodes = ['en', 'fr', 'zh', 'es', 'pa', 'tl'];
+        let langIndex = 0; 
+        let currentLang = 'en';
+
+        function fit() {
+            const app = document.getElementById('app');
+            const scale = Math.min(window.innerWidth/1920, window.innerHeight/1200);
+            app.style.transform = `scale(${scale})`;
+        }
+        window.onresize = fit; window.onload = fit;
+
+        // 倒计时
+        let countdownMin = 2; let countdownSec = 0;
+        setInterval(() => {
+            if (countdownSec === 0) {
+                if (countdownMin === 0) { countdownMin = 2; countdownSec = 0; } 
+                else { countdownMin--; countdownSec = 59; }
+            } else { countdownSec--; }
+            const timeStr = `${countdownMin}m ${countdownSec}s`;
+            // 简单的文本替换更新，保留翻译
+            // (注意：这里简化处理，实际项目可能需要更复杂的插值)
+        }, 1000);
+
+        function applyTranslations(code) {
+            currentLang = code;
+            const t = translations[code];
+            // Banner 更新 (静态部分，动态时间暂不在此更新，以免覆盖)
+            // document.getElementById('text-banner').innerText = t.banner; 
+            
+            document.getElementById('text-lang-sub').innerText = t.langSubtitle;
+            document.getElementById('text-search-sub').innerHTML = t.searchSubtitle; 
+            document.getElementById('btn-search').innerText = t.searchBtn;
+            
+            document.getElementById('lbl-dur').innerText = t.dur;
+            document.getElementById('lbl-arr').innerText = t.arr;
+            document.getElementById('lbl-from').innerText = t.from;
+            document.getElementById('lbl-to').innerText = t.to;
+            document.getElementById('lbl-after').innerText = t.after;
+            document.getElementById('lbl-dest').innerText = t.dest;
+            
+            document.getElementById('btn-r1').innerText = t.route1;
+            document.getElementById('btn-r2').innerText = t.route2;
+            document.getElementById('btn-r3').innerText = t.route3;
+
+            document.getElementById('btn-back').innerText = t.back;
+            document.getElementById('btn-print').innerText = t.print;
+            document.getElementById('btn-list').innerText = t.list;
+            document.getElementById('btn-back-map').innerText = t.backMap;
+            
+            document.getElementById('text-printing').innerText = t.printing;
+            document.getElementById('text-wait').innerText = t.wait;
+            document.getElementById('text-coming').innerText = t.coming;
+        }
+
+        function setLang(code) {
+            langIndex = langCodes.indexOf(code);
+            updateLangHighlight();
+            applyTranslations(code);
+            goToSearch();
+        }
+
+        function updateLangHighlight() {
+            const btns = document.querySelectorAll('.lang-grid .lang-btn');
+            btns.forEach((b, i) => {
+                if (i === langIndex) b.classList.add('active');
+                else b.classList.remove('active');
+            });
+        }
+
+        function show(id) { document.querySelectorAll('#app > div[id^="page-"]').forEach(el => el.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+        function goToSearch() { show('page-search'); document.getElementById('search-input').focus(); }
+        function goToDetails() { show('page-details'); }
+        function goPrint() { show('page-print'); setTimeout(()=>show('page-success'),3000); }
+        
+        function reset() { 
+            document.getElementById('search-input').value=''; 
+            switchRoute(1); 
+            document.getElementById('list-view').classList.add('hidden');
+            document.getElementById('map-view').classList.remove('hidden');
+            langIndex = 0;
+            applyTranslations('en');
+            updateLangHighlight();
+            show('page-lang'); 
+        }
+        
+        function typeKey(k) { 
+            const i = document.getElementById('search-input'); 
+            if (k === 'backspace') i.value = i.value.slice(0, -1); 
+            else if (k !== 'shift') i.value += k;
+            i.focus(); 
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('page-lang').classList.contains('hidden')) {
+                if (e.key === 'ArrowRight') { langIndex = (langIndex + 1) % 6; updateLangHighlight(); }
+                if (e.key === 'ArrowLeft') { langIndex = (langIndex - 1 + 6) % 6; updateLangHighlight(); }
+                if (e.key === 'ArrowDown') { if (langIndex + 3 < 6) langIndex += 3; updateLangHighlight(); }
+                if (e.key === 'ArrowUp') { if (langIndex - 3 >= 0) langIndex -= 3; updateLangHighlight(); }
+                if (e.key === 'Enter') { setLang(langCodes[langIndex]); }
+                return;
+            }
+            if (!document.getElementById('page-search').classList.contains('hidden')) {
+                const input = document.getElementById('search-input');
+                input.focus();
+                if (e.key === 'Enter') goToDetails();
+                return;
+            }
+            if (!document.getElementById('page-details').classList.contains('hidden')) {
+                if (e.key === 'p' || e.key === 'P') goPrint();
+                return;
+            }
+        });
+
+        function switchRoute(n) {
+            [1,2,3].forEach(i => document.getElementById(`btn-r${i}`).classList.remove('active'));
+            document.getElementById(`btn-r${n}`).classList.add('active');
+            
+            const data = {
+                1: { id:'Bus A', dest:'Edmondson St', col:'#FFCD00', img:'map_route1.jpg', big:'map_route1_big.jpg'},
+                2: { id:'Bus 4C', dest:'Lynden Park Mall', col:'#F191F0', img:'map_route2.jpg', big:'map_route2_big.jpg'},
+                3: { id:'Bus 2', dest:'Brantford Station', col:'#F29900', img:'map_route3.jpg', big:'map_route3_big.jpg'}
+            };
+            const d = data[n];
+            document.getElementById('bus-id').innerText = d.id;
+            document.getElementById('loc-to').innerText = d.dest;
+            // 列表最后一站更新
+            document.getElementById('list-end-stop').innerText = d.dest;
+            
+            const head = document.getElementById('header-map');
+            head.innerText = d.id;
+            head.style.backgroundColor = d.col;
+            document.getElementById('panel-right').style.borderColor = d.col;
+            document.getElementById('img-map-sm').src = d.img;
+            document.getElementById('img-map-lg').src = d.big;
+        }
+
+        function toggleList() {
+            const list = document.getElementById('list-view');
+            const map = document.getElementById('map-view');
+            if(list.classList.contains('hidden')) { list.classList.remove('hidden'); map.classList.add('hidden'); }
+            else { list.classList.add('hidden'); map.classList.remove('hidden'); }
+        }
+        function openModal() { document.getElementById('page-modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('page-modal').classList.add('hidden'); }
+    </script>
+    
+    <!-- Tutorial System -->
+    <script src="tutorial.js"></script>
+</body>
+</html>
